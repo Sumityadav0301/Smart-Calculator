@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCalc | Intelligent Calculator</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #090914;
+  --panel: rgba(24, 24, 43, .88);
+  --panel2: rgba(36, 35, 60, .8);
+  --text: #f6f4ff;
+  --muted: #9694b1;
+  --purple: #a78bfa;
+  --cyan: #55e6e8;
+  --border: rgba(255,255,255,.09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 15px;
+  background:
+    radial-gradient(ellipse at 10% 10%, #30205c 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 85%, #103b4a 0%, transparent 38%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.light {
+  --bg: #eeecf8;
+  --panel: rgba(255,255,255,.94);
+  --panel2: #eeeafc;
+  --text: #201a36;
+  --muted: #77718d;
+  --border: rgba(40,30,80,.12);
+  background: radial-gradient(circle at top left,#d9caff,transparent 45%),
+              radial-gradient(circle at bottom right,#c7f5f3,transparent 40%),
+              #eeecf8;
+}
+
+button { font-family: inherit; }
+
+.app {
+  width: 100%;
+  max-width: 440px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 23px;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 25px 90px rgba(0,0,0,.4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+
+.logo {
+  height: 43px;
+  width: 43px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  background: linear-gradient(135deg,#8b5cf6,#22d3ee);
+  box-shadow: 0 5px 20px #8b5cf655;
+}
+
+.brand h2 {
+  font: 700 19px 'Space Grotesk',sans-serif;
+  margin: 0;
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.header-actions { display: flex; gap: 8px; }
+
+.icon-btn {
+  height: 37px;
+  width: 37px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.display {
+  background: rgba(0,0,0,.17);
+  border: 1px solid var(--border);
+  padding: 20px 17px;
+  border-radius: 20px;
+  margin-bottom: 17px;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+body.light .display { background: #f3f0fc; }
+
+.display-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mode {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 1.5px;
+}
+
+#expression {
+  font-size: 15px;
+  color: var(--muted);
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-height: 22px;
+}
+
+#result {
+  font: 600 35px 'Space Grotesk',sans-serif;
+  text-align: right;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+  min-height: 42px;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.tool-btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 10px 5px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tool-btn.active {
+  color: var(--cyan);
+  border-color: #55e6e866;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 9px;
+}
+
+.key {
+  min-width: 0;
+  height: 53px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  color: var(--text);
+  background: var(--panel2);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.key:hover {
+  transform: translateY(-2px);
+  border-color: var(--purple);
+  background: rgba(167,139,250,.17);
+}
+
+.key:active { transform: scale(.94); }
+
+.key.fn {
+  color: var(--cyan);
+  font-size: 13px;
+  background: rgba(85,230,232,.07);
+}
+
+.key.operator {
+  color: var(--purple);
+  font-size: 20px;
+}
+
+.key.clear {
+  color: #ff819e;
+  background: rgba(255,80,120,.1);
+}
+
+.key.equal {
+  background: linear-gradient(135deg,#8b5cf6,#22b8c9);
+  color: white;
+  border: none;
+  font-size: 22px;
+  box-shadow: 0 6px 20px #8b5cf633;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 18px;
+  letter-spacing: .7px;
+}
+
+.history {
+  margin-top: 17px;
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.history-head strong { font-size: 12px; }
+
+.history-head button {
+  border: none;
+  background: none;
+  color: var(--cyan);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.history-list {
+  max-height: 125px;
+  overflow-y: auto;
+}
+
+.history-item {
+  padding: 9px 3px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.history-item span:first-child { color: var(--muted); }
+.history-item span:last-child { color: var(--cyan); font-weight: 700; }
+
+.empty {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  padding: 10px;
+}
+
+@media(max-width:380px) {
+  .app { padding: 15px; }
+  .key { height: 48px; }
+  .grid { gap: 7px; }
+  #result { font-size: 29px; }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">∑</div>
+      <div>
+        <h2>SmartCalc</h2>
+        <small>INTELLIGENT CALCULATOR</small>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" title="Change theme">☼</button>
+      <button class="icon-btn" id="historyBtn" title="Show history">◷</button>
+    </div>
+  </header>
+
+  <section class="display">
+    <div class="display-top">
+      <span class="mode">SMART MODE</span>
+      <span id="angleLabel" class="mode">DEG</span>
+    </div>
+    <div id="expression">Ready to calculate...</div>
+    <div id="result">0</div>
+  </section>
+
+  <div class="tools">
+    <button class="tool-btn active" id="degBtn">DEG</button>
+    <button class="tool-btn" id="radBtn">RAD</button>
+    <button class="tool-btn" data-insert="(">(</button>
+    <button class="tool-btn" data-insert=")">)</button>
+  </div>
+
+  <section class="grid" id="keypad">
+
+    <button class="key fn" data-insert="sin(">sin</button>
+    <button class="key fn" data-insert="cos(">cos</button>
+    <button class="key fn" data-insert="tan(">tan</button>
+    <button class="key clear" data-action="clear">AC</button>
+
+    <button class="key fn" data-insert="log(">log</button>
+    <button class="key fn" data-insert="ln(">ln</button>
+    <button class="key fn" data-insert="sqrt(">√</button>
+    <button class="key operator" data-action="backspace">⌫</button>
+
+    <button class="key fn" data-insert="^2">x²</button>
+    <button class="key fn" data-insert="^">xʸ</button>
+    <button class="key fn" data-insert="π">π</button>
+    <button class="key operator" data-insert="/">÷</button>
+
+    <button class="key" data-insert="7">7</button>
+    <button class="key" data-insert="8">8</button>
+    <button class="key" data-insert="9">9</button>
+    <button class="key operator" data-insert="*">×</button>
+
+    <button class="key" data-insert="4">4</button>
+    <button class="key" data-insert="5">5</button>
+    <button class="key" data-insert="6">6</button>
+    <button class="key operator" data-insert="-">−</button>
+
+    <button class="key" data-insert="1">1</button>
+    <button class="key" data-insert="2">2</button>
+    <button class="key" data-insert="3">3</button>
+    <button class="key operator" data-insert="+">+</button>
+
+    <button class="key" data-insert="0">0</button>
+    <button class="key" data-insert=".">.</button>
+    <button class="key" data-insert="%">%</button>
+    <button class="key equal" data-action="calculate">=</button>
+
+  </section>
+
+  <section class="history" id="historySection" hidden>
+    <div class="history-head">
+      <strong>Recent Calculations</strong>
+      <button id="clearHistory">Clear history</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty">No calculations yet.</div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    DESIGNED WITH PRECISION · SMARTCALC 1.0
+  </footer>
+</main>
+
+<script>
+const expressionBox = document.getElementById("expression");
+const resultBox = document.getElementById("result");
+const historyList = document.getElementById("historyList");
+const historySection = document.getElementById("historySection");
+
+let expression = "";
+let answer = "0";
+let angleMode = "DEG";
+let justCalculated = false;
+let history = [];
+
+function displayExpression() {
+  expressionBox.textContent =
+    expression.replaceAll("*","×").replaceAll("/","÷");
+}
+
+function insert(value) {
+  if (justCalculated && /[0-9.(π]/.test(value)) {
+    expression = "";
+  }
+  justCalculated = false;
+  expression += value;
+  displayExpression();
+  resultBox.textContent = "…";
+  try {
+    const value = calculateExpression(expression);
+    resultBox.textContent = format(value);
+  } catch {
+    resultBox.textContent = "…";
+  }
+}
+
+function clearAll() {
+  expression = "";
+  answer = "0";
+  justCalculated = false;
+  expressionBox.textContent = "Ready to calculate...";
+  resultBox.textContent = "0";
+}
+
+function backspace() {
+  expression = expression.slice(0,-1);
+  justCalculated = false;
+  displayExpression();
+
+  try {
+    resultBox.textContent = expression ?
+      format(calculateExpression(expression)) : "0";
+  } catch {
+    resultBox.textContent = "…";
+  }
+}
+
+// Safe mathematical parser. Does not use eval() or Function().
+function calculateExpression(input) {
+  const tokens = input.match(
+    /(?:\d+(?:\.\d*)?|\.\d+|[a-zA-Z]+|[()+\-*/^%])/g
+  ) || [];
+
+  if (tokens.join("") !== input.replace(/\s/g,"")) {
+    throw new Error("Invalid characters");
+  }
+
+  let position = 0;
+
+  function peek() { return tokens[position]; }
+  function next() { return tokens[position++]; }
+
+  function expressionParser() {
+    let value = term();
+
+    while (peek() === "+" || peek() === "-") {
+      const op = next();
+      const right = term();
+      value = op === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+
+  function term() {
+    let value = unary();
+
+    while (peek() === "*" || peek() === "/") {
+      const op = next();
+      const right = unary();
+
+      if (op === "/" && right === 0) {
+        throw new Error("Cannot divide by zero");
+      }
+
+      value = op === "*" ? value * right : value / right;
+    }
+    return value;
+  }
+
+  function unary() {
+    if (peek() === "+") {
+      next();
+      return unary();
+    }
+    if (peek() === "-") {
+      next();
+      return -unary();
+    }
+    return power();
+  }
+
+  function power() {
+    let value = postfix();
+
+    if (peek() === "^") {
+      next();
+      value = Math.pow(value, unary());
+    }
+    return value;
+  }
+
+  function postfix() {
+    let value = primary();
+
+    while (peek() === "%") {
+      next();
+      value /= 100;
+    }
+    return value;
+  }
+
+  function primary() {
+    const token = next();
+
+    if (!token) throw new Error("Incomplete expression");
+
+    if (token === "(") {
+      const value = expressionParser();
+      if (next() !== ")") throw new Error("Missing bracket");
+      return value;
+    }
+
+    if (!isNaN(Number(token))) {
+      return Number(token);
+    }
+
+    if (token === "π") return Math.PI;
+    if (token.toLowerCase() === "e") return Math.E;
+
+    const name = token.toLowerCase();
+
+    const functions = [
+      "sin","cos","tan","log","ln","sqrt"
+    ];
+
+    if (functions.includes(name)) {
+      if (next() !== "(") throw new Error("Function needs brackets");
+
+      const argument = expressionParser();
+
+      if (next() !== ")") throw new Error("Missing bracket");
+
+      switch(name) {
+        case "sin":
+          return Math.sin(angleMode === "DEG" ?
+            argument * Math.PI / 180 : argument);
+
+        case "cos":
+          return Math.cos(angleMode === "DEG" ?
+            argument * Math.PI / 180 : argument);
+
+        case "tan": {
+          const angle = angleMode === "DEG" ?
+            argument * Math.PI / 180 : argument;
+
+          if (Math.abs(Math.cos(angle)) < 1e-12)
+            throw new Error("Undefined tangent");
+
+          return Math.tan(angle);
+        }
+
+        case "log":
+          if (argument <= 0) throw new Error("Invalid log");
+          return Math.log10(argument);
+
+        case "ln":
+          if (argument <= 0) throw new Error("Invalid ln");
+          return Math.log(argument);
+
+        case "sqrt":
+          if (argument < 0) throw new Error("Invalid square root");
+          return Math.sqrt(argument);
+      }
+    }
+
+    throw new Error("Unknown value");
+  }
+
+  if (!tokens.length) throw new Error("Empty expression");
+
+  const result = expressionParser();
+
+  if (position !== tokens.length)
+    throw new Error("Invalid expression");
+
+  if (!Number.isFinite(result))
+    throw new Error("Result out of range");
+
+  return result;
+}
+
+function format(number) {
+  if (!Number.isFinite(number)) return "Error";
+  if (Object.is(number,-0)) number = 0;
+
+  return Number(number.toPrecision(11)).toString();
+}
+
+function calculate() {
+  if (!expression) return;
+
+  try {
+    const value = calculateExpression(expression);
+    answer = format(value);
+
+    resultBox.textContent = answer;
+    expressionBox.textContent =
+      expression.replaceAll("*","×").replaceAll("/","÷");
+
+    addHistory(expression, answer);
+    justCalculated = true;
+  } catch(error) {
+    resultBox.textContent = "Error";
+    expressionBox.textContent = error.message;
+    justCalculated = false;
+  }
+}
+
+function addHistory(exp, result) {
+  history.unshift({exp,result});
+  history = history.slice(0,20);
+  renderHistory();
+}
+
+function renderHistory() {
+  historyList.innerHTML = "";
+
+  if (!history.length) {
+    historyList.innerHTML =
+      '<div class="empty">No calculations yet.</div>';
+    return;
+  }
+
+  history.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    const left = document.createElement("span");
+    const right = document.createElement("span");
+
+    left.textContent = item.exp;
+    right.textContent = "= " + item.result;
+
+    row.append(left,right);
+
+    row.addEventListener("click", () => {
+      expression = item.exp;
+      justCalculated = false;
+      displayExpression();
+      resultBox.textContent = item.result;
+      historySection.hidden = true;
+    });
+
+    historyList.appendChild(row);
+  });
+}
+
+document.getElementById("keypad").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  if (button.dataset.insert !== undefined) {
+    insert(button.dataset.insert);
+  }
+
+  if (button.dataset.action === "clear") clearAll();
+  if (button.dataset.action === "backspace") backspace();
+  if (button.dataset.action === "calculate") calculate();
+});
+
+document.querySelectorAll("[data-insert]").forEach(button => {
+  if (button.closest("#keypad")) return;
+  button.addEventListener("click", () => insert(button.dataset.insert));
+});
+
+function setAngle(mode) {
+  angleMode = mode;
+  document.getElementById("angleLabel").textContent = mode;
+  document.getElementById("degBtn").classList.toggle("active",mode==="DEG");
+  document.getElementById("radBtn").classList.toggle("active",mode==="RAD");
+
+  if (expression) {
+    try {
+      resultBox.textContent = format(calculateExpression(expression));
+    } catch {}
+  }
+}
+
+document.getElementById("degBtn").onclick = () => setAngle("DEG");
+document.getElementById("radBtn").onclick = () => setAngle("RAD");
+
+document.getElementById("themeBtn").onclick = () => {
+  document.body.classList.toggle("light");
+};
+
+document.getElementById("historyBtn").onclick = () => {
+  historySection.hidden = !historySection.hidden;
+};
+
+document.getElementById("clearHistory").onclick = () => {
+  history = [];
+  renderHistory();
+};
+
+document.addEventListener("keydown", event => {
+  if (/^[0-9.]$/.test(event.key)) {
+    insert(event.key);
+  } else if (["+","-","*","/","^","%","(",")"].includes(event.key)) {
+    insert(event.key);
+  } else if (event.key === "Enter" || event.key === "=") {
+    event.preventDefault();
+    calculate();
+  } else if (event.key === "Backspace") {
+    backspace();
+  } else if (event.key === "Escape") {
+    clearAll();
+  }
+});
+
+renderHistory();
+</script>
+</body>
+</html>
